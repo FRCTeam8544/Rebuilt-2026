@@ -13,6 +13,7 @@
 
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.wpilibj.RobotController;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 import frc.robot.subsystems.drive.*;
 import frc.robot.subsystems.shooter.Shooter;
@@ -60,6 +61,8 @@ public class Vision extends SubsystemBase {
   private MedianFilter angleToHubFilter = new MedianFilter(6);
 
   private boolean inScoringZone = false;
+
+  private long latestMeasurementTime = 0;
 
   public Vision(Supplier<Pose2d> robotPoseSupplier, VisionConsumer consumer, VisionIO... io) {
     this.consumer = consumer;
@@ -205,6 +208,7 @@ public class Vision extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
+        latestMeasurementTime = RobotController.getTime();
         // Send vision observation
         consumer.accept(
             observation.pose().toPose2d(),
@@ -212,22 +216,33 @@ public class Vision extends SubsystemBase {
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
       }
 
+      final long visionStaleTimeInSecs = 5; // seconds.
+      long visonDelaySecs = (RobotController.getTime() - latestMeasurementTime)  / 1000000;
+
+      
       // calculation for ShooterAutoRPM
       double distanceToHub = getHubDistance().get().doubleValue();
       double distanceToFrontRobot = distanceToHub - 0.3429; //account for robot frame meters
       ShooterAutoSetRPM = distanceToFrontRobot * 313.5 + 2110; // constant function for RPM // const was 2255
-      
-      // Clamp RPM request
-      ShooterAutoSetRPM = Math.max(2000, ShooterAutoSetRPM);
-      ShooterAutoSetRPM = Math.min(Shooter.Flywheel.kMaxShooterRPM, ShooterAutoSetRPM);
-      
+        
+      if (visonDelaySecs <= visionStaleTimeInSecs)
+      { 
+        // Clamp RPM request
+        ShooterAutoSetRPM = Math.max(2000, ShooterAutoSetRPM);
+        ShooterAutoSetRPM = Math.min(Shooter.Flywheel.kMaxShooterRPM, ShooterAutoSetRPM);
+      }
+      else
+      {
+        ShooterAutoSetRPM = 1500;
+      }
+
       // Retrieve current alliance
       DriverStation.Alliance currentAlliance = DriverStation.getAlliance().orElse(Alliance.Blue);
 
       // Compute angle to hub
       angleToHub = nav.getAnglefromHub(currentAlliance);
-    //  angleToHub = Rotation2d.fromDegrees(angleToHubFilter.calculate(angleToHub.getDegrees()));
 
+      //  angleToHub = Rotation2d.fromDegrees(angleToHubFilter.calculate(angleToHub.getDegrees()));
       // Compute scoring zone
       inScoringZone = nav.inScoreZoneFlag(currentAlliance);
 
