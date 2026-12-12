@@ -205,11 +205,18 @@ public class Vision extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
+    Matrix<N3, N1> QUESTNAV_STD_DEVS =
+    VecBuilder.fill(
+        0.02,        // X position trust (20 mm)
+        0.02,        // Y position trust (20 mm)
+        0.0872665);  // Rotation trust (5 degrees)
+       
+
         // Send vision observation
         consumer.accept(
             observation.pose().toPose2d(),
             observation.timestamp(),
-            VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+            QUESTNAV_STD_DEVS);
       }
 
       // calculation for ShooterAutoRPM

@@ -127,12 +127,13 @@ private final Game game;
                 drive::addVisionMeasurement,
              //   new VisionIOPhotonVision(
             //        VisionConstants.FrontRightCam, VisionConstants.robotToFrontAprilCam),
-                new VisionIOPhotonVision(
-                    VisionConstants.DriverCam, VisionConstants.robotToDriverCam),  //broken camera mount
+                 //     new VisionIOPhotonVision(
+                  //  VisionConstants.DriverCam, VisionConstants.robotToDriverCam),  //broken camera mount
                // new VisionIOPhotonVision(
                  //   VisionConstants.RearModuleA, VisionConstants.robotToRearModuleA),
-                new VisionIOPhotonVision(                                             // not calibrated correctly
-                    VisionConstants.RearModuleB, VisionConstants.robotToRearModuleB)
+                  //new VisionIOPhotonVision(                                             // not calibrated correctly
+                    //  VisionConstants.RearModuleB, VisionConstants.robotToRearModuleB)
+                new VisionIOQuestNav(VisionConstants.QuestNav, VisionConstants.robotToQuestNav)
               );
 
         break;

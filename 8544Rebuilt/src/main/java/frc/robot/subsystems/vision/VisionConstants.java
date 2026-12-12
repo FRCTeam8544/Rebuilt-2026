@@ -39,6 +39,7 @@ public class VisionConstants {
   public static String FrontRightCam = "FrontRightAprilCam";
   public static String RearModuleA = "RearCamModuleA";
   public static String RearModuleB = "RearCamModuleB";
+  public static String QuestNav = "QuestNav";
 
   //  public static String rightChassisApriltag = "rightChassisApriltag";
 
@@ -46,6 +47,13 @@ public class VisionConstants {
   // These values are centered on the "robot center"
   // Gyro will be offset from this.
   public static Transform3d robotToDriverCam = // Top left Seat Camera
+      new Transform3d(
+          Units.inchesToMeters(1.5),
+          Units.inchesToMeters(12.5),
+          Units.inchesToMeters(23.75),
+          new Rotation3d(0.0, 0, 0));
+
+  public static Transform3d robotToQuestNav = // Top left Seat Camera
       new Transform3d(
           Units.inchesToMeters(1.5),
           Units.inchesToMeters(12.5),
